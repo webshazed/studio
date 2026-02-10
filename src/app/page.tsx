@@ -36,10 +36,10 @@ import { Logo } from '@/components/icons/logo';
 import {
   FileText,
   UploadCloud,
-  Download,
   Bot,
   Sparkles,
   AlertTriangle,
+  ExternalLink,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
@@ -107,7 +107,7 @@ export default function Home() {
 
       toast({
         title: 'Generation Complete',
-        description: `${successfulPosts} posts generated successfully. ${failedPosts > 0 ? `${failedPosts} failed.` : ''}`,
+        description: `${successfulPosts} posts generated and saved successfully. ${failedPosts > 0 ? `${failedPosts} failed.` : ''}`,
       });
 
     } catch (e) {
@@ -120,43 +120,6 @@ export default function Home() {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleDownload = (title: string, content: string) => {
-    const safeTitle = title.replace(/[^a-z0-9]/gi, '_').toLowerCase();
-    const fileName = `${safeTitle || 'blog-post'}.html`;
-
-    const fullHtml = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${title}</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #333; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
-    h1, h2, h3 { color: #111; }
-    img { max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
-    .check-price-btn { display: inline-block; background-color: #2083AB; color: white !important; padding: 12px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; margin: 0.5rem 0; transition: background-color 0.3s; }
-    .check-price-btn:hover { background-color: #29ABE2; }
-    ul { padding-left: 20px; }
-    li { margin-bottom: 0.5rem; }
-  </style>
-</head>
-<body>
-  <h1>${title}</h1>
-  ${content}
-</body>
-</html>`;
-
-    const blob = new Blob([fullHtml], { type: 'text/html' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
   };
 
   return (
@@ -180,7 +143,7 @@ export default function Home() {
               </CardTitle>
               <CardDescription>
                 Upload a CSV of keywords and enter your affiliate ID to generate
-                SEO-optimized blog posts.
+                and save SEO-optimized blog posts.
               </CardDescription>
             </CardHeader>
             <Form {...form}>
@@ -248,7 +211,7 @@ export default function Home() {
                     ) : (
                       <>
                         <Sparkles className="mr-2 h-4 w-4" />
-                        Generate Posts
+                        Generate & Save Posts
                       </>
                     )}
                   </Button>
@@ -295,15 +258,14 @@ export default function Home() {
                               className="prose dark:prose-invert"
                               dangerouslySetInnerHTML={{ __html: post.content }}
                             />
-                            <Button
-                              variant="outline"
-                              onClick={() =>
-                                handleDownload(post.title, post.content)
-                              }
-                            >
-                              <Download className="mr-2 h-4 w-4" />
-                              Download HTML
-                            </Button>
+                            {post.filePath && (
+                              <Button variant="outline" asChild>
+                                <a href={post.filePath} target="_blank" rel="noopener noreferrer">
+                                  <ExternalLink />
+                                  View Saved Post
+                                </a>
+                              </Button>
+                            )}
                           </div>
                         </AccordionContent>
                       </AccordionItem>
